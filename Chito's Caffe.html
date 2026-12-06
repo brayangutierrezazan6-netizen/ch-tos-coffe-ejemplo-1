@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chito's Caffe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4ECDC; --ink:#151515; --muted:#5E5648; --blue:#151515; --line:#E3D8C0;
+  --card:#FFFFFF; --board:#151515; --chalk:#F4ECDC; --accent:#E3D3AE; --focus:#151515;
+  --ease:cubic-bezier(.22,1,.36,1); --pop:cubic-bezier(.34,1.56,.64,1); --display:"Young Serif",Georgia,serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px}
+a{color:inherit}
+.scatter{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:360px 360px;animation:drift 80s linear infinite;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><defs><g id='c' fill='%23151515' fill-opacity='.09'><rect x='12' width='4' height='4'/><rect x='8' y='4' width='4' height='4'/><rect x='12' y='8' width='4' height='4'/><rect y='12' width='36' height='4'/><rect y='16' width='28' height='4'/><rect x='32' y='16' width='4' height='4'/><rect y='20' width='36' height='4'/><rect x='4' y='24' width='20' height='4'/><rect y='28' width='28' height='4'/></g></defs><use href='%23c' transform='translate(30 40) rotate(-14 18 16)'/><use href='%23c' transform='translate(250 20) rotate(10 18 16) scale(1.5)'/><use href='%23c' transform='translate(150 150) rotate(8 18 16) scale(.8)'/><use href='%23c' transform='translate(40 260) rotate(18 18 16) scale(1.3)'/><use href='%23c' transform='translate(270 250) rotate(-8 18 16)'/></svg>")}
+@keyframes drift{to{background-position:360px 360px}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem;position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.25rem 0;flex-wrap:wrap}
+.brand{font:400 1.5rem/1 var(--display);text-decoration:none}
+.nav{display:flex;gap:1.25rem;font-weight:500}
+.nav a{text-decoration:none;padding:.25rem 0;border-bottom:2px solid transparent;transition:border-color .2s}
+.nav a:hover{border-bottom-color:var(--ink)}
+.hero{display:grid;gap:2.5rem;padding:2rem 0 4rem;align-items:start}
+.hero-text h1{font:400 clamp(2.4rem,7vw,4.2rem)/1.05 var(--display);margin:0 0 1.25rem;letter-spacing:-.01em}
+.hero-text p{max-width:34rem;margin:0 0 1.5rem;color:var(--muted);font-size:1.15rem}
+.status{display:inline-flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--line);
+  padding:.45rem .9rem;border-radius:999px;font-weight:500;margin-bottom:1.5rem}
+.dot{width:.7rem;height:.7rem;border-radius:50%;background:transparent;border:2px solid var(--ink)}
+.status.open .dot{background:var(--ink);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(21,21,21,.45)}70%,100%{box-shadow:0 0 0 .6rem rgba(21,21,21,0)}}
+.actions{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+.btn{background:var(--blue);color:var(--chalk);text-decoration:none;font-weight:700;padding:.8rem 1.4rem;border-radius:10px;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.hero-text>*{animation:rise .6s both}
+.hero-text>:nth-child(2){animation-delay:.1s}.hero-text>:nth-child(3){animation-delay:.2s}.hero-text>:nth-child(4){animation-delay:.3s}
+.board{background:var(--board);color:var(--chalk);border-radius:14px;padding:1.75rem 1.25rem 1.5rem;border:6px solid var(--accent);
+  box-shadow:0 0 0 2px var(--board);animation:rise .7s .35s both}
+.board h2{font:400 1.9rem/1.1 var(--display);margin:0 0 .25rem}
+.board .sub{margin:0 0 1rem;opacity:.85;font-size:.95rem}
+.board :focus-visible{outline-color:var(--chalk)}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+.tab{font:500 .95rem var(--body);background:transparent;color:var(--chalk);border:1.5px solid var(--chalk);border-radius:999px;padding:.3rem .95rem;cursor:pointer;transition:background .35s var(--ease),color .35s var(--ease),transform .3s var(--ease)}
+.tab:hover{transform:translateY(-2px)}
+.tab:active{transform:scale(.95)}
+.tab.on{background:var(--chalk);color:var(--board)}
+.grp{animation:rise .55s var(--ease) backwards;transition:opacity .22s ease,transform .22s ease}
+.grp.out{opacity:0;transform:translateY(8px)}
+.grp li{animation:rise .55s var(--ease) backwards;animation-delay:calc(var(--n,0)*60ms)}
+.board h3{font:700 1rem/1.2 var(--body);margin:1.25rem 0 .4rem;color:var(--accent)}
+.board ul{list-style:none;margin:0;padding:0}
+button.item{display:flex;align-items:baseline;gap:.5rem;width:100%;padding:.55rem .4rem;background:none;border:0;border-radius:8px;
+  color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .35s var(--ease),transform .35s var(--ease),padding .35s var(--ease)}
+button.item:hover{background:rgba(244,236,220,.1);padding-left:.8rem}
+button.item:active{transform:scale(.98)}
+button.item[aria-expanded="true"]{background:rgba(244,236,220,.14);font-weight:700}
+.lead{flex:1 1 auto;border-bottom:2px dotted rgba(244,236,220,.45);transform:translateY(-.3em);min-width:1rem}
+.plus{font-weight:700;font-size:1.2rem;line-height:1;transition:transform .45s var(--pop)}
+button.item[aria-expanded="true"] .plus{transform:rotate(45deg)}
+.detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.detail.open{grid-template-rows:1fr}
+.detail>div{overflow:hidden}
+.detail .in{padding:.2rem .4rem .8rem;opacity:0;transform:translateY(-8px);transition:opacity .3s ease,transform .5s var(--ease)}
+.detail.open .in{opacity:1;transform:none;transition-delay:.1s}
+.detail p{margin:0;opacity:.92}
+.pr{display:inline-block;margin-top:.55rem!important;opacity:1!important;background:var(--chalk);color:var(--board);font-weight:700;padding:.15rem .8rem;border-radius:999px;transform:scale(.7);transform-origin:left;transition:transform .5s var(--pop)}
+.detail.open .pr{transform:none;transition-delay:.2s}
+.info{padding:3rem 0 4rem;display:grid;gap:2.5rem}
+.info h2{font:400 2rem/1.1 var(--display);margin:0 0 1rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.5rem}
+.hours{margin:0;padding:0;list-style:none}
+.hours li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .6rem;border-radius:8px}
+.hours li.hoy{background:var(--ink);color:var(--chalk);font-weight:700}
+address{font-style:normal}
+.panel p{margin:.4rem 0}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2rem;color:var(--muted);font-size:.95rem;background:var(--bg);position:relative;z-index:1}
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.js .reveal.show{opacity:1;transform:none}
+.js .reveal:nth-child(2){transition-delay:.15s}
+@media (min-width:820px){.info{grid-template-columns:1fr 1fr}}
+.carta{padding:0 0 4rem;text-align:center;scroll-margin-top:1rem;overflow-x:clip}
+.carta h2{font:400 2rem/1.1 var(--display);margin:0 0 .5rem}
+.carta .lede{color:var(--muted);margin:0 auto 1.5rem;max-width:30rem}
+.stage{display:flex;flex-direction:column;align-items:center;max-width:620px;margin:0 auto}
+.menu-wrap{width:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.stage.open .menu-wrap{grid-template-rows:1fr;transition-duration:.9s}
+.menu-wrap>div{overflow:hidden}
+.smoke-panel{--board:#fff;--chalk:#151515;--accent:#6B5F4A;background:rgba(255,255,255,.94);color:var(--chalk);border:1px solid var(--line);border-radius:28px;box-shadow:none;animation:none;text-align:left;padding:1.5rem 1.25rem 1.25rem;margin:0 0 .5rem;
+  opacity:0;filter:blur(14px);transform:translateY(60px) scale(.92);transition:opacity .5s var(--ease),filter .5s var(--ease),transform .5s var(--ease)}
+.stage.open .smoke-panel{opacity:1;filter:none;transform:none;transition-duration:.9s;transition-delay:.25s}
+.smoke-panel button.item:hover{background:rgba(21,21,21,.06)}
+.smoke-panel button.item[aria-expanded="true"]{background:rgba(21,21,21,.09)}
+.smoke-panel .lead{border-bottom-color:rgba(21,21,21,.3)}
+.cup-wrap{position:relative;width:min(300px,72vw);margin-top:.5rem}
+.cup{display:block;width:100%;height:auto;cursor:pointer;transition:transform .5s var(--pop)}
+.cup:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.wisp{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-dasharray:40 100;opacity:0;animation:wisp 3.4s ease-in-out infinite}
+.wisp:nth-child(2){animation-delay:.9s}.wisp:nth-child(3){animation-delay:1.8s}
+.stage.open .wisp{stroke-width:8;animation-duration:1.7s}
+@keyframes wisp{0%{stroke-dashoffset:40;opacity:0}25%{opacity:.35}100%{stroke-dashoffset:-100;opacity:0}}
+.puffs{position:absolute;left:0;right:0;top:0;height:90px;pointer-events:none}
+.puffs i{position:absolute;bottom:0;left:calc(50% - 30px);width:60px;height:60px;border-radius:50%;background:#fff;filter:blur(14px);opacity:0}
+.puffs i:nth-child(2){left:calc(50% - 70px);width:48px;height:48px}.puffs i:nth-child(3){left:calc(50% + 14px);width:52px;height:52px}
+.stage.open .puffs i{animation:puff 1.6s ease-out both}
+.stage.open .puffs i:nth-child(2){animation-delay:.15s}.stage.open .puffs i:nth-child(3){animation-delay:.3s}
+@keyframes puff{0%{opacity:0;transform:translateY(30px) scale(.3)}35%{opacity:.95}100%{opacity:0;transform:translateY(-130px) scale(2.6)}}
+button.btn{border:0;font:700 1.0625rem var(--body);cursor:pointer;margin-top:1.25rem}
+@property --r{syntax:'<percentage>';inherits:false;initial-value:-40%}
+.stage{position:relative}
+.smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.has-canvas .wisp{display:none}
+.menu-wrap{transition:grid-template-rows .7s var(--ease)}
+.stage.open .menu-wrap{transition-duration:1.6s}
+.smoke-panel{--r:-40%;-webkit-mask-image:linear-gradient(to top,#000 var(--r),transparent calc(var(--r) + 45%));mask-image:linear-gradient(to top,#000 var(--r),transparent calc(var(--r) + 45%));
+  opacity:0;filter:blur(18px);transform:translateY(40px) scale(.96);
+  transition:opacity .6s ease,filter .6s ease,transform .6s ease,--r .6s ease}
+.stage.open .smoke-panel{--r:100%;opacity:1;filter:blur(0px);transform:none;
+  transition:opacity 2.6s ease-out .6s,filter 2.4s ease-out .6s,transform 2.8s var(--ease) .6s,--r 3.2s ease-in-out .4s}
+.smoke-panel .tabs,.smoke-panel li{opacity:0;transition:opacity .4s ease}
+.stage.open .smoke-panel .tabs{opacity:1;transition:opacity 1.2s ease 1.4s}
+.stage.open .smoke-panel li{opacity:1;transition:opacity 1.1s ease calc(1.6s + var(--n,0)*.14s)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scatter" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Chito's Caffe</a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#carta">Carta</a>
+      <a href="#horario">Horario</a>
+      <a href="#visita">Cómo llegar</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="status" id="status" role="status"><span class="dot"></span><span id="status-text">Comprobando horario…</span></div>
+        <h1>Café de barrio, preparado sin prisa.</h1>
+        <p>Espresso de tostador local, bollería hecha cada mañana y una mesa junto a la ventana para quedarte un rato.</p>
+        <div class="actions">
+          <a class="btn" href="#carta">Ver la carta</a>
+          <a href="#visita">Cómo llegar</a>
+        </div>
+      </div>
+
+      
+    </section>
+
+    <section class="carta" id="carta" aria-labelledby="carta-t">
+      <h2 id="carta-t">La carta</h2>
+      <p class="lede">Toca la taza y deja que el humo te muestre qué hay hoy.</p>
+      <div class="stage" id="stage">
+        <div class="menu-wrap"><div><div class="board smoke-panel" id="menu" role="region" aria-label="Carta">
+        <div class="tabs" role="group" aria-label="Filtrar la carta">
+          <button class="tab on" data-f="all" aria-pressed="true">Todo</button>
+          <button class="tab" data-f="cafe" aria-pressed="false">Café</button>
+          <button class="tab" data-f="comer" aria-pressed="false">Para comer</button>
+        </div>
+
+        <div class="grp" data-g="cafe">
+          <h3>Café</h3>
+          <ul>
+            <li><button class="item"><span>Espresso</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Doble carga, intenso y con crema espesa. Café de tostador local.</p><p class="pr">2,00</p></div></div></div></li>
+            <li><button class="item"><span>Cortado</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Espresso con un golpe de leche caliente que suaviza la acidez.</p><p class="pr">2,30</p></div></div></div></li>
+            <li><button class="item"><span>Café con leche</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Espresso largo con leche vaporizada, el clásico de la mañana.</p><p class="pr">2,80</p></div></div></div></li>
+            <li><button class="item"><span>Flat white</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Doble espresso con leche texturizada y una fina capa de microespuma.</p><p class="pr">3,40</p></div></div></div></li>
+            <li><button class="item"><span>Café frío</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Café de infusión lenta servido con hielo. Suave y refrescante.</p><p class="pr">3,50</p></div></div></div></li>
+          </ul>
+        </div>
+
+        <div class="grp" data-g="comer">
+          <h3>Para comer</h3>
+          <ul>
+            <li><button class="item"><span>Tostada con tomate</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Pan de masa madre tostado, tomate rallado y aceite de oliva.</p><p class="pr">3,20</p></div></div></div></li>
+            <li><button class="item"><span>Croissant de mantequilla</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Hojaldrado y dorado, horneado cada mañana con mantequilla.</p><p class="pr">2,60</p></div></div></div></li>
+            <li><button class="item"><span>Bizcocho del día</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Casero y esponjoso. Pregunta por el sabor de hoy.</p><p class="pr">3,00</p></div></div></div></li>
+            <li><button class="item"><span>Sándwich mixto</span><span class="lead"></span><span class="plus" aria-hidden="true">+</span></button>
+              <div class="detail"><div><div class="in"><p>Jamón cocido y queso fundido en pan tostado.</p><p class="pr">4,90</p></div></div></div></li>
+          </ul>
+        </div>
+      
+        </div></div></div>
+        <div class="cup-wrap">
+          
+          <svg class="cup" viewBox="0 0 260 214" aria-hidden="true" focusable="false">
+            <g>
+              <path class="wisp" pathLength="100" d="M95 96 C80 80 110 66 95 48 C84 34 104 22 96 8"/>
+              <path class="wisp" pathLength="100" d="M125 94 C110 76 140 62 125 42 C114 26 136 14 126 2"/>
+              <path class="wisp" pathLength="100" d="M155 96 C170 80 140 66 155 48 C166 34 146 22 154 8"/>
+            </g>
+            <ellipse cx="125" cy="200" rx="105" ry="14" fill="#2B2B2B"/>
+            <path d="M210 126 H228 C252 126 252 172 224 172 H204" fill="none" stroke="#151515" stroke-width="14" stroke-linecap="round"/>
+            <path d="M40 112 H210 V152 C210 184 184 200 125 200 C66 200 40 184 40 152 Z" fill="#151515"/>
+            <ellipse cx="125" cy="112" rx="85" ry="14" fill="#151515"/>
+            <ellipse cx="125" cy="112" rx="72" ry="9" fill="#5B3F2E"/>
+            <path d="M62 140 C62 162 80 178 104 184" fill="none" stroke="#F4ECDC" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button class="btn" id="cupbtn" aria-expanded="false" aria-controls="menu">Ver la carta</button>
+        <canvas class="smoke" id="smoke" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="info">
+      <div id="horario" class="reveal">
+        <h2>Horario</h2>
+        <div class="panel">
+          <ul class="hours">
+            <li data-days="1,2,3,4,5"><span>Lunes a viernes</span><span>7:30 a 19:00</span></li>
+            <li data-days="6,0"><span>Sábados y domingos</span><span>9:00 a 20:00</span></li>
+          </ul>
+        </div>
+      </div>
+      <div id="visita" class="reveal">
+        <h2>Cómo llegar</h2>
+        <div class="panel">
+          <address>
+            <p><strong>Calle Mayor 12</strong></p>
+            <p>Escríbenos a <a href="mailto:hola@chitoscaffe.com">hola@chitoscaffe.com</a></p>
+            <p>Llámanos al <a href="tel:+34600000000">600 000 000</a></p>
+          </address>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">© Chito's Caffe. Hecho con cariño en el barrio.</div>
+</footer>
+
+<script>
+(function(){
+  var H={0:[540,1200],1:[450,1140],2:[450,1140],3:[450,1140],4:[450,1140],5:[450,1140],6:[540,1200]};
+  function fmt(m){return Math.floor(m/60)+":"+String(m%60).padStart(2,"0");}
+  var now=new Date(),d=now.getDay(),m=now.getHours()*60+now.getMinutes(),h=H[d],txt,open=false;
+  if(m>=h[0]&&m<h[1]){open=true;txt="Abierto ahora, cerramos a las "+fmt(h[1]);}
+  else if(m<h[0]){txt="Cerrado, abrimos hoy a las "+fmt(h[0]);}
+  else{txt="Cerrado, abrimos mañana a las "+fmt(H[(d+1)%7][0]);}
+  document.getElementById("status-text").textContent=txt;
+  if(open)document.getElementById("status").classList.add("open");
+  document.querySelectorAll(".hours li").forEach(function(li){
+    if(li.getAttribute("data-days").split(",").indexOf(String(d))>-1)li.classList.add("hoy");
+  });
+
+  var items=[].slice.call(document.querySelectorAll("button.item"));
+  function set(b,o){var x=b.nextElementSibling;b.setAttribute("aria-expanded",o);x.classList.toggle("open",o);x.inert=!o;}
+  items.forEach(function(b,i){
+    var x=b.nextElementSibling;x.id="d"+i;b.setAttribute("aria-controls",x.id);set(b,false);
+    b.addEventListener("click",function(){
+      var o=b.getAttribute("aria-expanded")!=="true";
+      items.forEach(function(y){set(y,false);});
+      set(b,o);
+    });
+  });
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function(t){
+    t.addEventListener("click",function(){
+      var f=t.getAttribute("data-f");
+      tabs.forEach(function(x){var on=x===t;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});
+      var gs=document.querySelectorAll(".grp"),dl=matchMedia("(prefers-reduced-motion:reduce)").matches?0:220;
+      gs.forEach(function(g){g.classList.add("out");});
+      setTimeout(function(){gs.forEach(function(g){g.hidden=!(f==="all"||g.getAttribute("data-g")===f);g.classList.remove("out");});},dl);
+      items.forEach(function(y){set(y,false);});
+    });
+  });
+})();
+(function(){
+  document.documentElement.classList.add("js");
+  document.querySelectorAll(".grp").forEach(function(g){g.querySelectorAll("li").forEach(function(li,i){li.style.setProperty("--n",i);});});
+  var r=document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){r.forEach(function(e){e.classList.add("show");});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target);}});},{threshold:.15});
+  r.forEach(function(e){io.observe(e);});
+})();
+(function(){
+  var st=document.getElementById("stage"),btn=document.getElementById("cupbtn"),pn=document.getElementById("menu"),cup=st.querySelector(".cup");
+  pn.inert=true;
+  function toggle(){
+    var o=!st.classList.contains("open");
+    st.classList.toggle("open",o);
+    btn.setAttribute("aria-expanded",o);
+    btn.textContent=o?"Cerrar la carta":"Ver la carta";
+    pn.inert=!o;
+    if(o){setTimeout(function(){st.scrollIntoView({behavior:"smooth",block:"start"});},300);}
+    else{var x=pn.querySelector('button.item[aria-expanded="true"]');if(x)x.click();}
+  }
+  btn.addEventListener("click",toggle);
+  cup.addEventListener("click",toggle);
+})();
+(function(){
+  var st=document.getElementById("stage"),cv=document.getElementById("smoke");
+  if(!cv||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var cx=cv.getContext("2d");if(!cx)return;
+  st.classList.add("has-canvas");
+  var cw=st.querySelector(".cup-wrap"),W=0,H=0,PX=70,PT=90,dpr=Math.min(window.devicePixelRatio||1,2);
+  var P=[],last=0,acc=0,burstEnd=0,burstRate=0,vis=true;
+  var sp=document.createElement("canvas");sp.width=sp.height=128;
+  var sc=sp.getContext("2d"),g=sc.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,"rgba(185,176,162,.5)");g.addColorStop(.45,"rgba(195,187,174,.3)");
+  g.addColorStop(.8,"rgba(200,192,180,.08)");g.addColorStop(1,"rgba(200,192,180,0)");
+  sc.fillStyle=g;sc.fillRect(0,0,128,128);
+  function size(){
+    var r=st.getBoundingClientRect(),w=Math.round(r.width),h=Math.ceil(r.height/250)*250;
+    if(w===W&&h===H)return;
+    W=w;H=h;
+    cv.width=Math.round((W+2*PX)*dpr);cv.height=Math.round((H+PT)*dpr);
+    cv.style.cssText="left:"+(-PX)+"px;top:"+(-PT)+"px;width:"+(W+2*PX)+"px;height:"+(H+PT)+"px;bottom:auto;right:auto";
+    draw();
+  }
+  function draw(){
+    cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W+2*PX,H+PT);
+    var ox=PX+cw.offsetLeft+cw.offsetWidth/2,oy=PT+cw.offsetTop+cw.offsetHeight*.46;
+    for(var i=0;i<P.length;i++){
+      var p=P[i],k=p.age/p.life;
+      var wx=Math.sin(p.age*p.fr*2+p.ph)*p.amp*(.4+k*1.2);
+      var sz=p.s*(1+k*p.gr*1.1);
+      cx.globalAlpha=Math.min(p.age/.35,1)*Math.pow(1-k,1.3)*p.a;
+      cx.drawImage(sp,ox+p.x+wx-sz,oy+p.y-sz,sz*2,sz*2);
+    }
+    cx.globalAlpha=1;
+  }
+  size();
+  if(window.ResizeObserver)new ResizeObserver(size).observe(st);
+  function emit(big){
+    if(P.length>170)return;
+    var r=Math.random;
+    P.push({x:(r()-.5)*34,y:(r()-.5)*8,vy:big?110+r()*80:34+r()*22,ph:r()*6.28,fr:.8+r()*1.1,
+      amp:big?16+r()*26:6+r()*8,s:big?30+r()*28:20+r()*14,gr:big?1.2+r():1+r()*.6,
+      life:big?3+r()*1.6:2.4+r(),age:0,a:big?.3+r()*.22:.2+r()*.1});
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    var dt=Math.min((t-last)/1000||0,.05);last=t;
+    if(!vis)return;
+    var rate=t<burstEnd?burstRate:(st.classList.contains("open")?6:5);
+    acc+=rate*dt;
+    while(acc>=1){emit(t<burstEnd);acc--;}
+    for(var i=P.length-1;i>=0;i--){
+      var p=P[i];p.age+=dt;
+      if(p.age>=p.life){P.splice(i,1);continue;}
+      p.y-=p.vy*dt*(1-p.age/p.life*.55);
+    }
+    draw();
+  }
+  new MutationObserver(function(){
+    var o=st.classList.contains("open");
+    burstEnd=performance.now()+(o?2400:600);burstRate=o?30:12;
+  }).observe(st,{attributes:true,attributeFilter:["class"]});
+  if(window.IntersectionObserver)new IntersectionObserver(function(es){vis=es[0].isIntersecting;}).observe(st);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
